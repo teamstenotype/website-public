@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Palette pulled from Steno's avatar */
+  --color-cream: #FBF7F0;
+  --color-cream-dark: #F3EDE3;
+  --color-sand: #E8DFD1;
+  --color-bark: #2C2218;
+  --color-bark-light: #5C4A38;
+  --color-bark-muted: #8A7560;
+  --color-leaf: #4A7A3A;
+  --color-leaf-light: #6B9E4A;
+  --color-leaf-pale: #E8F0E0;
+  --color-terra: #A0522D;
+  --color-terra-light: #C06830;
+  --color-toga: #F5EFE0;
+  --color-dark-section: #2C2218;
+  --color-dark-code: #221A10;
+
+  --font-display: var(--font-plus-jakarta);
+  --font-body: var(--font-plus-jakarta);
+  --font-mono: var(--font-fira-code);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-bark);
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #4A7A3A30;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes wave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.animate-wave {
+  animation: wave 3s ease-in-out infinite;
+}
+
+[id] {
+  scroll-margin-top: 5rem;
+}
