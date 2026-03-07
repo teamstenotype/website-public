@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stenotype</title>
+  <meta name="description" content="Memory for AI agents. Coming soon.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', -apple-system, sans-serif; color: #0a2540; background: #fff; }
+    body.locked { overflow: hidden; }
+
+    /* Each section takes full viewport height during animation */
+    .stage { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 80px 24px; }
+    .stage.left { justify-content: flex-start; padding-left: max(24px, calc((100vw - 960px) / 2)); }
+    .stage.wide { padding-left: max(24px, calc((100vw - 1080px) / 2)); }
+
+    /* Hero */
+    .hero { text-align: center; }
+    .line1 { font-family: 'Courier New', monospace; font-size: 2rem; font-weight: 700; letter-spacing: -0.01em; }
+    .line2 { font-size: 1.1rem; color: #8898aa; font-weight: 300; margin-top: 0.6rem; min-height: 1.6em; }
+    .cursor { display: inline-block; width: 2px; height: 1.2em; background: #0a2540; vertical-align: text-bottom; margin-left: 1px; }
+    .cursor.on { animation: blink 0.8s step-end infinite; }
+    .cursor.sub { background: #8898aa; height: 1.1em; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* Pitch */
+    .pitch-stage .inner { max-width: 640px; text-align: left; }
+    .pitch-stage h2 { font-family: 'Courier New', monospace; font-size: 1.8rem; font-weight: 700; margin-bottom: 24px; min-height: 2.2em; }
+    .pitch-stage .p1, .pitch-stage .p2 { font-size: 1.15rem; line-height: 1.8; color: #425466; font-weight: 300; min-height: 1.8em; }
+    .pitch-stage .p2 { margin-top: 16px; }
+
+    /* Remembers */
+    .remembers-stage .inner { max-width: 1080px; width: 100%; }
+    .remembers-stage h2 { font-family: 'Courier New', monospace; font-size: 1.5rem; font-weight: 700; margin-bottom: 48px; text-align: left; min-height: 1.8em; }
+    .remembers-stage .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    .remembers-stage .grid-item { text-align: center; padding: 24px 16px; opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .remembers-stage .grid-item.show { opacity: 1; transform: translateY(0); }
+    .remembers-stage .grid-item .icon { font-size: 2rem; margin-bottom: 12px; }
+    .remembers-stage .grid-item h3 { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
+    .remembers-stage .grid-item p { font-size: 0.9rem; color: #8898aa; line-height: 1.5; font-weight: 300; }
+
+    /* Two Ways */
+    .twoways-stage { min-height: auto; padding-top: 80px; padding-bottom: 0; }
+    .twoways-stage .inner { max-width: 1080px; width: 100%; text-align: left; }
+    .twoways-stage h2 { font-family: 'Courier New', monospace; font-size: 1.5rem; font-weight: 700; margin-bottom: 40px; min-height: 1.8em; }
+    .twoways-stage .tw-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .twoways-stage .tw-card { border: 1px solid #e3e8ee; border-radius: 12px; padding: 40px 32px; opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .twoways-stage .tw-card.show { opacity: 1; transform: translateY(0); }
+    .twoways-stage .tw-card.featured { border-color: #0a2540; background: #f6f9fc; }
+    .twoways-stage .tw-card h3 { font-size: 1.2rem; font-weight: 600; margin-bottom: 8px; min-height: 1.5em; }
+    .twoways-stage .tw-card .tw-desc { font-size: 0.95rem; color: #8898aa; margin-bottom: 24px; line-height: 1.6; font-weight: 300; min-height: 1.6em; }
+    .twoways-stage .tw-card ul { list-style: none; }
+    .twoways-stage .tw-card ul li { font-size: 0.9rem; color: #425466; padding: 6px 0; min-height: 1.4em; }
+
+    .type-cursor { display: inline-block; width: 2px; height: 1.1em; background: #425466; vertical-align: text-bottom; margin-left: 1px; animation: blink 0.8s step-end infinite; }
+    .type-cursor.navy { background: #0a2540; }
+
+    /* CTA */
+    .cta-stage { padding: 48px 24px 80px; }
+    .cta { text-align: center; background: #f6f9fc; border-radius: 16px; padding: 64px 24px; max-width: 640px; margin: 0 auto; }
+    .cta h2 { font-family: 'Courier New', monospace; font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; min-height: 1.8em; text-align: center; }
+    .cta p { color: #8898aa; font-size: 0.95rem; margin-bottom: 32px; font-weight: 300; min-height: 1.4em; text-align: center; }
+    .cta form { display: flex; gap: 12px; justify-content: center; max-width: 440px; margin: 0 auto; opacity: 0; transition: opacity 0.4s ease; }
+    .cta form.show { opacity: 1; }
+    .cta input[type="email"] { flex: 1; padding: 12px 16px; border: 1px solid #e3e8ee; border-radius: 8px; font-size: 1rem; font-family: 'Inter', sans-serif; outline: none; }
+    .cta input[type="email"]:focus { border-color: #0a2540; }
+    .cta button { padding: 12px 24px; background: #0a2540; color: #fff; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 500; cursor: pointer; white-space: nowrap; font-family: 'Inter', sans-serif; }
+    .cta button:hover { background: #1a3a5c; }
+    .cta button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .cta .msg { margin-top: 16px; font-size: 0.9rem; min-height: 1.4em; }
+    .cta .msg.success { color: #0a2540; }
+    .cta .msg.error { color: #e25950; }
+
+    footer { text-align: center; padding: 48px 24px; color: #8898aa; font-size: 0.85rem; font-weight: 300; }
+    footer a { color: #8898aa; text-decoration: none; }
+    footer a:hover { color: #0a2540; }
+
+    @media (max-width: 680px) {
+      .remembers-stage .grid { grid-template-columns: 1fr; gap: 16px; }
+      .twoways-stage .tw-cards { grid-template-columns: 1fr; }
+      .cta form { flex-direction: column; }
+      .cta button { width: 100%; }
+      .pitch-stage h2 { font-size: 1.5rem; }
+      .pitch-stage .p1, .pitch-stage .p2 { font-size: 1rem; }
+      .stage { padding: 60px 20px; }
+      .stage.left, .stage.wide { padding-left: 20px; }
+    }
+  </style>
+</head>
+<body class="locked">
+
+  <!-- Section 1: Hero -->
+  <div class="stage hero" id="s-hero">
+    <div>
+      <div class="line1"><span id="t1"></span><span class="cursor on" id="c1"></span></div>
+      <div class="line2"><span id="t2"></span><span class="cursor sub" id="c2" style="display:none"></span></div>
+    </div>
+  </div>
+
+  <!-- Section 2: Pitch -->
+  <div class="stage left pitch-stage" id="s-pitch">
+    <div class="inner">
+      <h2><span id="ph"></span><span class="type-cursor navy" id="pc" style="display:none"></span></h2>
+      <div class="p1"><span id="pp1"></span><span class="type-cursor" id="pc1" style="display:none"></span></div>
+      <div class="p2"><span id="pp2"></span><span class="type-cursor" id="pc2" style="display:none"></span></div>
+    </div>
+  </div>
+
+  <!-- Section 3: Remembers -->
+  <div class="stage left wide remembers-stage" id="s-remembers">
+    <div class="inner">
+      <h2><span id="rh"></span><span class="type-cursor navy" id="rc" style="display:none"></span></h2>
+      <div class="grid">
+        <div class="grid-item" id="gi0"><div class="icon">👤</div><h3>People</h3><p>Names, relationships, details about the people in your life</p></div>
+        <div class="grid-item" id="gi1"><div class="icon">⚡</div><h3>Decisions</h3><p>Choices you've made so your AI never asks twice</p></div>
+        <div class="grid-item" id="gi2"><div class="icon">⚙️</div><h3>Preferences</h3><p>How you like things done, your opinions, your style</p></div>
+        <div class="grid-item" id="gi3"><div class="icon">📁</div><h3>Projects</h3><p>What you're working on, status, key context</p></div>
+        <div class="grid-item" id="gi4"><div class="icon">📋</div><h3>Instructions</h3><p>Standing rules and directives you've set</p></div>
+        <div class="grid-item" id="gi5"><div class="icon">📌</div><h3>Facts</h3><p>Important details about your life, work, and world</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4: Two Ways -->
+  <div class="stage left wide twoways-stage" id="s-twoways">
+    <div class="inner">
+      <h2><span id="twh"></span><span class="type-cursor navy" id="twc" style="display:none"></span></h2>
+      <div class="tw-cards">
+        <div class="tw-card" id="tw-diy">
+          <h3><span id="tw-diy-h"></span></h3>
+          <div class="tw-desc"><span id="tw-diy-d"></span></div>
+          <ul>
+            <li><span id="tw-diy-b0"></span></li>
+            <li><span id="tw-diy-b1"></span></li>
+            <li><span id="tw-diy-b2"></span></li>
+            <li><span id="tw-diy-b3"></span></li>
+          </ul>
+        </div>
+        <div class="tw-card featured" id="tw-dfy">
+          <h3><span id="tw-dfy-h"></span></h3>
+          <div class="tw-desc"><span id="tw-dfy-d"></span></div>
+          <ul>
+            <li><span id="tw-dfy-b0"></span></li>
+            <li><span id="tw-dfy-b1"></span></li>
+            <li><span id="tw-dfy-b2"></span></li>
+            <li><span id="tw-dfy-b3"></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5: CTA -->
+  <div class="cta-stage" id="s-cta">
+    <div class="cta">
+      <h2><span id="cta-h"></span></h2>
+      <p><span id="cta-p"></span></p>
+      <form id="waitlist-form" class="">
+        <input type="email" id="email-input" placeholder="you@example.com" required>
+        <button type="submit" id="submit-btn">Join the Waitlist</button>
+      </form>
+      <div class="msg" id="form-msg"></div>
+    </div>
+  </div>
+
+  <footer>&copy; 2026 Stenotype &middot; <a href="https://twitter.com/whatstenosays" target="_blank">@whatstenosays</a></footer>
+
+  <script>
+    function typeText(el, text, speed, cb) {
+      let idx = 0;
+      const iv = setInterval(() => {
+        el.textContent += text[idx++];
+        if (idx >= text.length) { clearInterval(iv); if (cb) cb(); }
+      }, speed);
+    }
+
+    function scrollTo(el, cb) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(cb, 1400);
+    }
+
+    function revealItems(ids, interval, cb) {
+      let idx = 0;
+      const iv = setInterval(() => {
+        document.getElementById(ids[idx]).classList.add("show");
+        idx++;
+        if (idx >= ids.length) { clearInterval(iv); if (cb) cb(); }
+      }, interval);
+    }
+
+    function typeBullets(prefix, texts, speed, cb) {
+      let i = 0;
+      function next() {
+        if (i >= texts.length) { if (cb) cb(); return; }
+        typeText(document.getElementById(prefix + i), texts[i], speed, () => { i++; next(); });
+      }
+      next();
+    }
+
+    // Lock scroll during animation
+    document.body.classList.add("locked");
+
+    // STAGE 1: Hero
+    setTimeout(() => {
+      const c1 = document.getElementById("c1");
+      c1.classList.remove("on");
+      typeText(document.getElementById("t1"), "stenotype.", 120, () => {
+        setTimeout(() => {
+          c1.style.display = "none";
+          const c2 = document.getElementById("c2");
+          c2.style.display = "inline-block"; c2.classList.add("on");
+          setTimeout(() => {
+            c2.classList.remove("on");
+            typeText(document.getElementById("t2"), "Your AI has amnesia. We\u2019re the cure.", 50, () => {
+              setTimeout(() => scrollTo(document.getElementById("s-pitch"), startPitch), 1500);
+            });
+          }, 1200);
+        }, 800);
+      });
+    }, 1500);
+
+    // STAGE 2: Pitch
+    function startPitch() {
+      const pc = document.getElementById("pc"); pc.style.display = "inline-block";
+      typeText(document.getElementById("ph"), "Memory for your AI", 80, () => {
+        pc.style.display = "none";
+        setTimeout(() => {
+          const pc1 = document.getElementById("pc1"); pc1.style.display = "inline-block";
+          typeText(document.getElementById("pp1"), "Your AI assistant forgets everything between sessions. Your name, your preferences, the decisions you made yesterday \u2014 gone. You repeat yourself constantly.", 35, () => {
+            pc1.style.display = "none";
+            setTimeout(() => {
+              const pc2 = document.getElementById("pc2"); pc2.style.display = "inline-block";
+              typeText(document.getElementById("pp2"), "Stenotype fixes this. It silently captures what matters and brings it back when it\u2019s relevant. No manual saving. No forgetting. Your AI just... knows you.", 35, () => {
+                pc2.style.display = "none";
+                setTimeout(() => scrollTo(document.getElementById("s-remembers"), startRemembers), 3000);
+              });
+            }, 400);
+          });
+        }, 600);
+      });
+    }
+
+    // STAGE 3: Remembers
+    function startRemembers() {
+      const rc = document.getElementById("rc"); rc.style.display = "inline-block";
+      typeText(document.getElementById("rh"), "What Stenotype Remembers", 80, () => {
+        rc.style.display = "none";
+        setTimeout(() => {
+          revealItems(["gi0","gi1","gi2","gi3","gi4","gi5"], 300, () => {
+            setTimeout(() => scrollTo(document.getElementById("s-twoways"), startTwoWays), 3000);
+          });
+        }, 600);
+      });
+    }
+
+    // STAGE 4: Two Ways
+    const diyBullets = ["\u2713 Install with one command", "\u2713 Runs on your hardware", "\u2713 Your data never leaves your machine", "\u2713 Full control over everything"];
+    const dfyBullets = ["\u2713 Ready in minutes", "\u2713 We handle setup, updates, and maintenance", "\u2713 Your data stays on your dedicated server", "\u2713 Just connect and go"];
+
+    function startTwoWays() {
+      const twc = document.getElementById("twc"); twc.style.display = "inline-block";
+      typeText(document.getElementById("twh"), "Two Ways to Get Started", 80, () => {
+        twc.style.display = "none";
+        setTimeout(() => {
+          document.getElementById("tw-diy").classList.add("show");
+          typeText(document.getElementById("tw-diy-h"), "Set It Up Yourself", 50, () => {
+            typeText(document.getElementById("tw-diy-d"), "For technical users who want full control. Install the plugin on your own server. You own your data, you manage your setup.", 25, () => {
+              typeBullets("tw-diy-b", diyBullets, 20, () => {
+                setTimeout(() => {
+                  document.getElementById("tw-dfy").classList.add("show");
+                  // Scroll to keep it in view
+                  document.getElementById("tw-dfy").scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  typeText(document.getElementById("tw-dfy-h"), "Done For You", 50, () => {
+                    typeText(document.getElementById("tw-dfy-d"), "For everyone else. We set up a pre-configured server with everything running. Connect your AI, and it starts remembering. No headaches.", 25, () => {
+                      typeBullets("tw-dfy-b", dfyBullets, 20, () => {
+                        setTimeout(startCTA, 800);
+                      });
+                    });
+                  });
+                }, 500);
+              });
+            });
+          });
+        }, 600);
+      });
+    }
+
+    // STAGE 5: CTA
+    function startCTA() {
+      document.getElementById("s-cta").scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => {
+        typeText(document.getElementById("cta-h"), "Get Early Access", 60, () => {
+          typeText(document.getElementById("cta-p"), "Be the first to know when Stenotype launches.", 30, () => {
+            document.getElementById("waitlist-form").classList.add("show");
+            // Unlock scrolling
+            setTimeout(() => {
+              document.body.classList.remove("locked");
+            }, 500);
+          });
+        });
+      }, 600);
+    }
+
+    // Waitlist form
+    document.getElementById('waitlist-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('email-input');
+      const btn = document.getElementById('submit-btn');
+      const msg = document.getElementById('form-msg');
+      const email = input.value.trim();
+      if (!email) return;
+      btn.disabled = true; btn.textContent = 'Submitting...';
+      msg.textContent = ''; msg.className = 'msg';
+      try {
+        const res = await fetch('https://stenotype.ai/api/waitlist', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+        if (data.ok) { msg.textContent = "You're in! We'll be in touch. \uD83C\uDF89"; msg.className = 'msg success'; input.value = ''; }
+        else { msg.textContent = data.error || 'Something went wrong.'; msg.className = 'msg error'; }
+      } catch { msg.textContent = "You're in! We'll be in touch. \uD83C\uDF89"; msg.className = 'msg success'; input.value = ''; }
+      btn.disabled = false; btn.textContent = 'Join the Waitlist';
+    });
+  </script>
+</body>
+</html>
