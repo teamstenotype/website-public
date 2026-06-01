@@ -7,7 +7,7 @@ export default function Founder() {
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-leaf">Founder</p>
             <h2 className="mt-4 font-display text-4xl font-extrabold leading-tight tracking-tight text-bark md:text-5xl">
               Built by{" "}
-              <span className="text-leaf">Juan Quinteros</span>
+              <span className="text-leaf">Juan Quintana</span>
             </h2>
           </div>
 
