@@ -27,7 +27,7 @@ html {
 }
 
 body {
-  background: var(--color-cream);
+  background: #F5F5F5;
   color: var(--color-bark);
   font-family: var(--font-body), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
